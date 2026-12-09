@@ -65,7 +65,7 @@ export async function Shell({
             </div>
             <div>
               <b>AllTails Care Insights</b>
-              <span>Google Analytics · Pacific time · refreshes every hour</span>
+              <span>Google Analytics + App Store · Pacific time · refreshes every hour</span>
             </div>
           </div>
           <div className="controls">
@@ -120,7 +120,7 @@ export async function Shell({
       </header>
       <main className="wrap">{children}</main>
       <footer className="wrap">
-        Data: Google Analytics 4 (Firebase), property 458080625. Periods end yesterday, Pacific time. Weeks start on Sunday.
+        Data: Google Analytics 4 (Firebase), property 458080625, and App Store Connect analytics reports. Periods end yesterday, Pacific time. Weeks start on Sunday.
       </footer>
     </>
   );

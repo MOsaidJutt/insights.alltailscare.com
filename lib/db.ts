@@ -42,6 +42,21 @@ async function migrate(sql: Sql) {
     action text NOT NULL,
     detail text
   )`;
+  // App Store Connect daily totals (see lib/appstore.ts) and the report files already imported.
+  await sql`CREATE TABLE IF NOT EXISTS appstore_daily (
+    day date NOT NULL,
+    metric text NOT NULL,
+    source text NOT NULL,
+    value integer NOT NULL,
+    PRIMARY KEY (day, metric, source)
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS appstore_imports (
+    instance_id text PRIMARY KEY,
+    report text NOT NULL,
+    processing_date date,
+    imported_at timestamptz NOT NULL DEFAULT now()
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS appstore_sync (id integer PRIMARY KEY, checked_at timestamptz NOT NULL)`;
 }
 
 export async function db(): Promise<Sql> {

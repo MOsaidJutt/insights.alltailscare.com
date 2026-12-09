@@ -5,17 +5,20 @@ import { byChannel, getAcquisition, getFunnel, getGrowth } from "@/lib/queries";
 import { PERIODS, bucketKey, readParams, seriesLabel, type SearchParams } from "@/lib/periods";
 import { getNotes } from "@/lib/notes";
 import { change, fmtDur, fmtN, fmtPct, share } from "@/lib/format";
+import { getStoreFunnel } from "@/lib/storefunnel";
+import { StoreFunnelCompact } from "@/components/StoreFunnel";
 
 const trend = (v: number) => (Math.abs(v) < 0.5 ? "about the same as" : `${v > 0 ? "up" : "down"} ${Math.abs(v).toFixed(0)}%`);
 
 export default async function Overview({ searchParams }: { searchParams: SearchParams }) {
   const { period, os } = await readParams(searchParams);
   const P = PERIODS[period];
-  const [g, funnel, sources, notes] = await Promise.all([
+  const [g, funnel, sources, notes, store] = await Promise.all([
     getGrowth(period, os),
     getFunnel(period, os),
     getAcquisition(period, os),
     getNotes(),
+    getStoreFunnel(period),
   ]);
   const { cur, prev } = g;
   const channels = byChannel(sources);
@@ -102,6 +105,8 @@ export default async function Overview({ searchParams }: { searchParams: SearchP
           </div>
         </section>
       </div>
+
+      {store && <StoreFunnelCompact f={store} href={q("/funnel")} />}
 
       <section className="highlights">
         <h2>Highlights</h2>

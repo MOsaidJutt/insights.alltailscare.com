@@ -2,11 +2,13 @@ import { Card, Head, Shell, osLabel } from "@/components/Shell";
 import { getConversion, getFunnel } from "@/lib/queries";
 import { PERIODS, readParams, type SearchParams } from "@/lib/periods";
 import { fmtN, fmtPct, share } from "@/lib/format";
+import { getStoreFunnel } from "@/lib/storefunnel";
+import { StoreFunnelFull } from "@/components/StoreFunnel";
 
 export default async function Funnel({ searchParams }: { searchParams: SearchParams }) {
   const { period, os } = await readParams(searchParams);
   const P = PERIODS[period];
-  const [steps, conv] = await Promise.all([getFunnel(period, os), getConversion(period, os)]);
+  const [steps, conv, store] = await Promise.all([getFunnel(period, os), getConversion(period, os), getStoreFunnel(period)]);
   const top = steps[0].total || 1;
   const lost = steps.map((s, i) => (i ? steps[i - 1].total - s.total : 0));
   const worst = lost.indexOf(Math.max(...lost));
@@ -15,6 +17,8 @@ export default async function Funnel({ searchParams }: { searchParams: SearchPar
   return (
     <Shell active="/funnel" period={period} os={os}>
       <Head eyebrow={`${P.span}${osLabel(os)}`} title="Where new users drop off" />
+
+      {store && <StoreFunnelFull f={store} />}
 
       <Card title="Onboarding: from first open to the home screen" src="People whose first visit was in this period" csv>
         <div className="funnel">

@@ -3,6 +3,7 @@ import { getNotes } from "./notes";
 import { concreteDate, PERIODS, type PeriodKey } from "./periods";
 import { byChannel, getAcquisition, getFunnel, getGrowth } from "./queries";
 import { change, fmtN, fmtPct, share } from "./format";
+import { getStoreFunnel } from "./storefunnel";
 
 const TITLES: Record<PeriodKey, string> = { daily: "Daily report", weekly: "Weekly report", monthly: "Monthly report" };
 
@@ -26,11 +27,12 @@ const rows = (cells: string[][]) =>
 // Builds the scheduled report email from the same queries the dashboard uses.
 export async function buildReport(period: PeriodKey) {
   const P = PERIODS[period];
-  const [g, funnel, sources, notes] = await Promise.all([
+  const [g, funnel, sources, notes, store] = await Promise.all([
     getGrowth(period, "all"),
     getFunnel(period, "all"),
     getAcquisition(period, "all"),
     getNotes(50),
+    getStoreFunnel(period),
   ]);
   const { cur, prev } = g;
   const channels = byChannel(sources);
@@ -64,6 +66,10 @@ ${section(
     ? rows(channels.slice(0, 5).map((c) => [esc(c.channel), `${fmtN(c.newUsers)} · ${fmtPct(share(c.newUsers, totalNew), 0)}`]))
     : `<p style="font-size:13px;color:#5a716c">No new users in this period.</p>`,
 )}
+${store ? section(
+  `App Store to new user (iPhone, ${store.from === store.to ? store.to : `${store.from} to ${store.to}`})`,
+  rows(store.steps.map((s, i) => [esc(s.label), `${fmtN(s.value)}${i ? ` · ${fmtPct(share(s.value, store.steps[i - 1].value), 0)} of previous` : ""}`])),
+) : ""}
 ${section("New-user funnel", rows(keySteps.map((s) => [esc(s.label), `${fmtN(s.total)} · ${fmtPct(share(s.total, opened.total), 0)}`])))}
 ${periodNotes.length ? section("Notes", rows(periodNotes.map((n) => [`${n.date.slice(4, 6)}/${n.date.slice(6)}`, esc(n.text)]))) : ""}`;
 

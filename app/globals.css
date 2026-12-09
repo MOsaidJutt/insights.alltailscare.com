@@ -101,6 +101,23 @@ tr:last-child td { border-bottom: 0; }
 .fstep .drop { font-size: 12px; color: var(--muted); text-align: right; }
 .fstep .drop b { color: var(--bad); font-weight: 600; }
 .fstep.worst .drop b { background: color-mix(in srgb, var(--bad) 13%, transparent); padding: 1px 6px; border-radius: 99px; }
+/* App Store → user funnel */
+.sfunnel { display: grid; gap: 10px; }
+.sstep { display: grid; grid-template-columns: minmax(170px, 250px) 1fr 150px 190px; gap: 14px; align-items: center; }
+.sbar { height: 26px; background: var(--mint); border-radius: 8px; overflow: hidden; }
+.sbar i { display: block; height: 100%; border-radius: 8px; }
+.sbar.store i { background: var(--c2); }
+.sbar.ga i { background: var(--accent); }
+.sval { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.sval b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.srate { font-size: 12px; color: var(--muted); }
+.srate b { color: var(--fg); font-size: 13px; }
+.skpis { margin-top: 16px; }
+@media (max-width: 760px) {
+  .sstep { grid-template-columns: 1fr auto; }
+  .sstep .sbar { grid-column: 1 / -1; grid-row: 2; }
+  .sstep .srate { grid-column: 1 / -1; }
+}
 .heat td { text-align: center; font-weight: 600; font-size: 12.5px; }
 .heat td:first-child, .heat td:nth-child(2) { text-align: left; font-weight: 500; }
 .stack { display: flex; height: 34px; border-radius: 10px; overflow: hidden; gap: 2px; }

@@ -29,6 +29,7 @@ npm run dev        # http://localhost:3000
 | `CRON_SECRET` | Protects the daily report job (`/api/cron/reports`, scheduled in `vercel.json`) |
 | `RESEND_API_KEY` | Turns email on (invites, reports, shared links). Leave unset until the Resend DNS records are verified |
 | `EMAIL_FROM` | Optional. Defaults to `AllTails Insights <reports@alltailscare.com>` |
+| `ASC_ISSUER_ID` / `ASC_KEY_ID` / `ASC_PRIVATE_KEY` / `ASC_APP_ID` | App Store Connect API key (Admin) and the app's Apple ID. Turns on the App Store → user funnel. `ASC_PRIVATE_KEY` is the .p8 file on one line with `\n` for line breaks |
 
 ## Deploy to Vercel
 
@@ -42,6 +43,8 @@ npm run dev        # http://localhost:3000
 - `lib/events.ts` holds the funnel steps, paywall placements and features, mapped to the app's real event names. Edit this file to change the funnel.
 - `lib/queries.ts` holds every GA query.
 - `lib/ga.ts` handles Google sign-in (service account JWT) and caching.
+- `lib/appstore.ts` imports App Store Connect analytics reports (impressions, page views, downloads, installs) into the `appstore_daily` table. It checks Apple at most once an hour, from page loads and from the cron job. Each report file is imported once (`appstore_imports`).
+- `lib/storefunnel.ts` joins those numbers to iPhone-only GA first opens and sign-ups for the funnel on Overview, Funnel and the email reports.
 
 ## Known data gaps (tracking, not dashboard)
 
