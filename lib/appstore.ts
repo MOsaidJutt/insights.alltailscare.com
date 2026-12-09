@@ -187,9 +187,13 @@ export async function syncAppStore(force = false): Promise<number> {
 export type StoreRow = { day: string; metric: StoreMetric; source: string; value: number };
 
 // Last day that has download data (Apple's files arrive a day or two late).
+// Apple's reports arrive separately, so a day can have downloads but no impressions yet.
+// The latest day is the most recent one that the engagement and downloads reports both cover.
 export async function latestStoreDay(): Promise<string | null> {
   const sql = await db();
-  const r = (await sql`SELECT max(day)::text AS d FROM appstore_daily WHERE metric = 'first_downloads'`) as { d: string | null }[];
+  const r = (await sql`SELECT min(d)::text AS d FROM (
+      SELECT max(day) AS d FROM appstore_daily WHERE metric IN ('impressions', 'page_views', 'first_downloads') GROUP BY metric
+    ) m HAVING count(*) = 3`) as { d: string | null }[];
   return r[0]?.d ?? null;
 }
 
