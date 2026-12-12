@@ -9,10 +9,15 @@ const ERRORS: Record<string, string> = {
   state: "The sign-in took too long or was interrupted. Try again.",
   google: "Google sign-in didn’t complete. Try again in a moment.",
   cancelled: "Sign-in was cancelled.",
+  linkemail: "Enter a valid email address.",
+  noemail: "Email sign-in isn’t available right now. Use Google sign-in or ask an admin.",
+  linkfailed: "We couldn’t send the email just now. Try again in a minute.",
+  linkexpired: "That sign-in link has expired or was already used. Request a new one below.",
 };
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
-  const { e } = await searchParams;
+export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string; sent?: string }> }) {
+  const { e, sent } = await searchParams;
+  const linkError = e?.startsWith("link") || e === "noemail";
   const google = Boolean(process.env.AUTH_GOOGLE_ID);
   return (
     <main className="login">
@@ -39,7 +44,21 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             Sign in with Google
           </a>
         )}
-        <details className="owner-login" open={!google || e === "password"}>
+        {sent ? (
+          <p className="ok-msg">
+            If <b>{sent}</b> has access, a sign-in link is on its way. Check that inbox (and spam). The link works for 30 minutes.
+          </p>
+        ) : (
+          <details className="owner-login" open={linkError || !google}>
+            <summary>Can’t use Google? Email me a sign-in link</summary>
+            <form action="/api/auth/email" method="post">
+              <label htmlFor="link-email" className="muted">Email the invite was sent to</label>
+              <input id="link-email" name="email" type="email" autoComplete="email" required />
+              <button type="submit">Email me a link</button>
+            </form>
+          </details>
+        )}
+        <details className="owner-login" open={(!google && !linkError && !sent) || e === "password"}>
           <summary>{google ? "Owner password" : "Sign in"}</summary>
           <form action={login}>
             <label htmlFor="password" className="muted">Password</label>
@@ -47,7 +66,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             <button type="submit">Sign in as owner</button>
           </form>
         </details>
-        <p className="note">Team members sign in with the Google account their invite was sent to.</p>
+        <p className="note">Team members sign in with the Google account their invite was sent to, or with an emailed link.</p>
       </div>
     </main>
   );

@@ -60,27 +60,40 @@ export async function signInOwnerWithPassword(): Promise<number> {
 
 export type SignInResult = { id: number } | { error: "notinvited" | "mismatch" | "expired" };
 
-// Decides whether a Google account may sign in: existing member, the owner, or someone with a valid invite.
-export async function signInWithGoogle(p: {
-  email: string;
-  name?: string;
-  picture?: string;
-  inviteToken?: string;
-}): Promise<SignInResult> {
+type SignInProfile = { email: string; name?: string; picture?: string; inviteToken?: string };
+
+export const signInWithGoogle = (p: SignInProfile) => signIn(p, "Google");
+export const signInWithEmailLink = (p: SignInProfile) => signIn(p, "Email link");
+
+// Says whether an address may get an email sign-in link: the owner, a member, or someone with a valid invite.
+export async function mayRequestLink(email: string): Promise<boolean> {
+  const e = email.toLowerCase();
+  if (e === ownerEmail()) return true;
+  const sql = await db();
+  const rows = (await sql`
+    SELECT 1 FROM users WHERE email = ${e}
+    UNION ALL
+    SELECT 1 FROM invites WHERE lower(email) = ${e} AND accepted_at IS NULL AND expires_at > now()
+    LIMIT 1`) as Row[];
+  return rows.length > 0;
+}
+
+// Decides whether a verified email address may sign in: existing member, the owner, or someone with a valid invite.
+async function signIn(p: SignInProfile, method: "Google" | "Email link"): Promise<SignInResult> {
   const sql = await db();
   const email = p.email.toLowerCase();
 
   if (email === ownerEmail()) {
     const id = await upsertOwner(p);
-    await audit(email, "Signed in", "Google");
+    await audit(email, "Signed in", method);
     return { id };
   }
 
   const existing = (await sql`
-    UPDATE users SET name = ${p.name ?? null}, picture = ${p.picture ?? null}, last_login_at = now()
+    UPDATE users SET name = COALESCE(${p.name ?? null}, name), picture = COALESCE(${p.picture ?? null}, picture), last_login_at = now()
     WHERE email = ${email} RETURNING id`) as Row[];
   if (existing[0]) {
-    await audit(email, "Signed in", "Google");
+    await audit(email, "Signed in", method);
     return { id: existing[0].id as number };
   }
 
@@ -100,6 +113,6 @@ export async function signInWithGoogle(p: {
     VALUES (${email}, ${p.name ?? null}, ${p.picture ?? null}, ${invite.role as string}, ${(invite.sections as string[] | null) ?? null}, now())
     RETURNING id`) as Row[];
   await sql`UPDATE invites SET accepted_at = now() WHERE token = ${invite.token as string}`;
-  await audit(email, "Accepted invite", `${ROLE_LABEL[invite.role as Role]}, invited by ${invite.created_by}`);
+  await audit(email, "Accepted invite", `${ROLE_LABEL[invite.role as Role]}, invited by ${invite.created_by} · ${method}`);
   return { id: created[0].id as number };
 }

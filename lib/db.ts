@@ -42,6 +42,15 @@ async function migrate(sql: Sql) {
     action text NOT NULL,
     detail text
   )`;
+  // One-time sign-in links sent by email, for people who can't use Google sign-in.
+  await sql`CREATE TABLE IF NOT EXISTS login_links (
+    token text PRIMARY KEY,
+    email text NOT NULL,
+    invite_token text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    expires_at timestamptz NOT NULL,
+    used_at timestamptz
+  )`;
   // App Store Connect daily totals (see lib/appstore.ts) and the report files already imported.
   await sql`CREATE TABLE IF NOT EXISTS appstore_daily (
     day date NOT NULL,

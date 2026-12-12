@@ -269,3 +269,7 @@ fieldset.sections label { display: inline-flex; gap: 6px; align-items: center; f
 .access-pop label { font-size: 12px; font-weight: 600; color: var(--muted); }
 .access-pop select { font: inherit; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
 .access-pop button[type="submit"] { font: inherit; font-weight: 600; padding: 9px 12px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+.ok-msg { margin: 0; font-size: 13px; color: var(--fg); background: var(--mint); border-radius: 10px; padding: 10px 12px; text-align: left; }
+.link-form { display: grid; }
+.login button.link-btn { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 600; font-size: 13px; }
+.login button.link-btn:hover { border-color: var(--accent); }
